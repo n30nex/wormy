@@ -21,8 +21,39 @@
     }
   };
 
+  // Both peers reconstruct walls from the round index, including on a late
+  // join. Each obstacle stays inside its own lot with open lanes on all sides.
+  function grove(round) {
+    var map = new LevelMap(80, 50);
+    var state = Math.imul(round + 13, 0x9e3779b1);
+    function random(n) {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return Math.floor(n * state / 4294967296);
+    }
+    for (var row = 0; row < 4; row++) {
+      for (var col = 0; col < 6; col++) {
+        if (random(5) === 0) continue;
+        var x = 4 + 12 * col + random(3);
+        var y = 4 + 11 * row + random(2);
+        var width = 3 + random(5);
+        var height = 2 + random(4);
+        var shape = random(4);
+        if (shape !== 1) map.drawLine(x,y,1,0,width);
+        if (shape !== 0) map.drawLine(x,y,0,1,height);
+        if (shape === 3) map.drawLine(x,y+1,1,0,width);
+      }
+    }
+    if (round % 2) {
+      map.drawLine(0,19,0,1,12,0);
+      map.drawLine(79,19,0,1,12,0);
+    }
+    return map.data;
+  }
+
   window.getLevel = function(level) {
-    level = level % 8;
+    // Keep all eight classic layouts in rotation, interleaved with new gardens.
+    if (level % 3 !== 1) return grove(level);
+    level = Math.floor(level / 3) % 8;
     var m = new LevelMap(80, 50);
   if (level == 1) {
     // |  |

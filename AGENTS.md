@@ -1,5 +1,21 @@
 # AGENTS.md
 
+## Garden Quest fork
+
+The upstream notes below describe the original game. On this fork the entry
+point is `index.html` with the `garden-*.js` scripts, `garden.js` and
+`css/garden.css`. The classic client lives in `arena.html`. Its Lobby
+interface is provided by `js/garden-lobby.js` for local play and a same-origin
+WebSocket relay for online rooms. See `relay/README.md`. The hosted version
+does not require the external SDK, authentication, voice or GitHub Pages.
+Generated and classic arenas share `js/wormy-levels.js`. Both the relay and
+the browser must use the same simulation revision.
+
+Run `node --test tests/*.cjs relay/test.cjs` after installing the relay
+dependencies. Keep `sw.js` scoped to the game directory, update the file list
+and increment the cache version with asset edits. Never publish the relay
+directory or node_modules under the static document root.
+
 Guidance for AI coding agents and developers working on **Wormy**.
 
 ## Project Overview

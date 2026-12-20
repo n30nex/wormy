@@ -260,7 +260,7 @@ wormy.Server = function() {
       var updated = wormy.Game.prototype.step.call(this);
       if (updated) {
         if (
-          Math.floor(this.frame / 30) > Math.floor(prevFrame / 30) &&
+          Math.floor(this.frame / 4) > Math.floor(prevFrame / 4) &&
           this.foodCount < this.computeMaxFood()
         ) {
           this.spawnFood();
@@ -278,11 +278,7 @@ wormy.Server = function() {
         if (this.state_.p[i].s == 0)
           aliveWorms++;
       }
-      if (aliveWorms <= 2)
-        return 1;
-      if (aliveWorms <= 5)
-        return 2;
-      return 3;
+      return 34 + aliveWorms * 2;
     },
 
     takeControl: function(playerNo, callback) {
@@ -303,8 +299,7 @@ wormy.Server = function() {
       if (l) {
         this.foodCount++;
         var powerup = 0;
-        // 50% of the time choose a random powerup.
-        if (Math.random() < 0.5)
+        if (Math.random() < 0.32)
           powerup = Math.floor(Math.random() * (this.powers.length - 1)) + 1;
         this.deliverDelayedCommand({
             t: 'f',
@@ -480,7 +475,10 @@ wormy.Server = function() {
           this.clients[i].coolDown[j] = 0;
         this.resetClient(this.clients[i].s);
       }
-      this.spawnFood();
+      // Start full even when a player is alone. A bounded loop lets crowded
+      // boards recover on subsequent ticks if one spawn attempt fails.
+      var count = this.computeMaxFood();
+      for (var seed = 0; seed < count; seed++) this.spawnFood();
       this.start();
       this.notifyStatusChange_();
     },
@@ -488,7 +486,7 @@ wormy.Server = function() {
     // Searches for a run of squares of length at random. Gives up after too
     // failed attempts.
     findRun: function(runLength) {
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 40; i++) {
         var d = Math.floor(Math.random()*this.moveVectors.length);
         var x = Math.floor(Math.random()*this.state_.l[0].length);
         var y = Math.floor(Math.random()*this.state_.l.length);

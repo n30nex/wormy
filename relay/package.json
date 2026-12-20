@@ -1,0 +1,15 @@
+{
+  "name": "wormy-garden-relay",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test --test-timeout=12000 test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

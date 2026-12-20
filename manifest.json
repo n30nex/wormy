@@ -1,5 +1,5 @@
 {
-  "name": "Wormy",
+  "name": "Wormy Garden Quest",
   "short_name": "Wormy",
   "icons": [
     {
@@ -31,7 +31,7 @@
   "start_url": "index.html",
   "scope": ".",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#948370",
-  "theme_color": "#948370"
+  "orientation": "any",
+  "background_color": "#032529",
+  "theme_color": "#062d31"
 }

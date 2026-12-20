@@ -1,0 +1,338 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Wormy · Friends</title>
+<link rel="icon" href="icon_128.png">
+<link rel="stylesheet" href="css/wormy.css">
+<link rel="stylesheet" href="css/arena.css">
+<link rel="manifest" href="manifest.json">
+<script src="js/garden-lobby.js"></script>
+<script src="js/garden-worm.js"></script>
+<script src="js/garden-scene.js"></script>
+<script type="text/javascript" src="js/wormy-levels.js"></script>
+<script type="text/javascript" src="js/wormy-common.js"></script>
+<script type="text/javascript" src="js/wormy-sound.js"></script>
+<script type="text/javascript" src="js/wormy-fx.js"></script>
+<script type="text/javascript" src="js/wormy-server.js"></script>
+<script type="text/javascript" src="js/wormy-client.js"></script>
+<script type="text/javascript" src="js/main.js"></script>
+</head>
+<body>
+<div id="dpad-overlay">
+  <div id="dpad">
+    <div>
+      <div class="up"><div></div></div>
+      <div class="right"><div></div></div>
+    </div>
+    <div>
+      <div class="left"><div></div></div>
+      <div class="down"><div></div></div>
+    </div>
+  </div>
+  <div class="power"></div>
+</div>
+<div id="dialogs" hidden>
+  <div id="lobby" class="dialog" hidden>
+    <div id="lobby-auth">
+      <h2>Joining the garden</h2>
+      <p id="invite-banner" class="invite-banner" hidden></p>
+      <p>Opening guest session…</p>
+    </div>
+    <div id="lobby-main" hidden>
+      <div class="lobby-user-bar">
+        <h2>Online rooms</h2>
+        <span id="lobby-user-badge"></span>
+      </div>
+      <div class="tabs">
+        <button id="game-list-tab">Join</button>
+        <button id="create-game-tab">Create</button>
+        <button id="settings-tab">Settings</button>
+      </div>
+      <div>
+        <div class="lobby-toolbar">
+          <form id="join-code-form" class="join-code-form">
+            <input type="text" id="join-code-input" required maxlength="10" aria-label="Room code" placeholder="Room code">
+            <button type="submit">Join</button>
+          </form>
+          <button id="refresh-games" type="button">Refresh</button>
+        </div>
+        <table id="wormy-game-list">
+          <tr><td>Name</td><td>Players</td><td>Level</td><td>Speed</td><td>Visibility</td><td></td></tr>
+        </table>
+      </div>
+      <div class="create-game-panel">
+        <label>Room name <input type="text" id="game-name" maxlength="36" value="Garden party"></label>
+        <label>Speed: <input type="range" id="game-speed" min="0" max="10" value="4"> <span id="game-speed-value">4</span></label>
+        <label>Visibility:
+          <select id="game-visibility">
+            <option value="public">Public</option>
+            <option value="private" selected>Private (invite code)</option>
+          </select>
+        </label>
+        <div>
+          <button id="create-game" type="button">Create room</button>
+        </div>
+      </div>
+      <div class="settings-panel">
+        <div id="settings-ingame-header" class="settings-ingame-header" hidden>
+          <h2>Settings</h2>
+          <button id="close-settings-btn" type="button">Close</button>
+        </div>
+        <label class="setting-checkbox">
+          <input type="checkbox" id="setting-grid-lines">
+          <span>Show grid lines over map tiles</span>
+        </label>
+        <label class="setting-checkbox">
+          <input type="checkbox" id="setting-visual-effects" checked>
+          <span>Visual effects</span>
+        </label>
+        <label class="setting-checkbox">
+          <input type="checkbox" id="setting-sounds" checked>
+          <span>Enable sound effects</span>
+        </label>
+        <div class="settings-section" hidden>
+          <label class="setting-row">
+            <span>Voice chat:</span>
+            <select id="setting-voice-mode">
+              <option value="off">Off</option>
+              <option value="listen" selected>Listen only</option>
+              <option value="voice-activity">Voice activation</option>
+              <option value="push-to-talk">Push-to-talk (Space)</option>
+              <option value="open">Open mic</option>
+            </select>
+          </label>
+          <div id="setting-vad-row" class="setting-subrow" hidden>
+            <label class="setting-row">
+              <span>Activation threshold:</span>
+              <input type="range" id="setting-vad-threshold" min="0.005" max="0.2" step="0.005" value="0.02">
+              <span id="setting-vad-threshold-value" class="setting-value">0.020</span>
+            </label>
+            <div class="voice-meter-row">
+              <span>Mic level:</span>
+              <div class="voice-meter">
+                <div id="voice-level-fill" class="voice-meter-fill"></div>
+                <div id="voice-threshold-marker" class="voice-threshold-marker"></div>
+              </div>
+              <span id="voice-speaking-label" class="voice-status-text"></span>
+            </div>
+          </div>
+          <div id="voice-status-message" class="voice-status-message"></div>
+        </div>
+      </div>
+    </div>
+    <div id="lobby-error" class="lobby-error"></div>
+    <a class="garden-home" href="./">← Back to Garden Quest</a>
+    <div class="dialog-footer">
+      <a class="github-link" href="https://github.com/flackr/wormy/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+  <div id="loading" class="dialog" hidden>
+    <p>Connecting, please wait...</p>
+  </div>
+  <div id="instructions" class="dialog" hidden>
+    <div class="tabs">
+      <div>Instructions</div>
+      <div>Powerups</div>
+      <div>Controls</div>
+    </div>
+    <div>
+      <h2>Classic arena</h2>
+      <p>Grow to 100 segments and triple your closest rival’s length. Eat colored seeds to swap powers.</p>
+      <p class="keyboard">Steer with arrows and activate your power with Shift. Friends can join with E for WASD or O for IJKL.</p>
+      <p class="touch">Use the direction pad to steer and the center button to trigger your power.</p>
+      <button id="join-arena" type="button">Join arena</button>
+      <button id="watch-arena" type="button">Spectate</button>
+    </div>
+    <div>
+      <h2>Powerups</h2>
+      <p>There are a variety of powerups in the game. Each powerup is obtained by picking up the food matching the color shown below. Powerups require energy to use. Your energy for a powerup will automatically replenish when not using the powerup.</p>
+      <ul>
+        <li><font color="yellow">Speed</font> makes your worm travel 50% faster.
+        <li><font color="#f33">Burrow</font> allows you to travel under walls and other worms.
+        <li><font color="#0f0">Reverse</font> allows you to reverse directions.
+        <li><font color="#55f">Freeze</font> allows you to stop moving and will automatically activate if you are about to crash.
+      </ul>
+    </div>
+    <div>
+      <h2>Controls</h2>
+      <div class="table controls">
+        <div class="header">
+          <div>Name:</div>
+          <div><input type="text" id="name0" size="10" value="Sammy"></div>
+          <div class="keyboard"><input type="text" id="name1" size="10" value="Tommy"></div>
+          <div class="keyboard"><input type="text" id="name2" size="10" value="Billy"></div>
+        </div>
+        <div class="keyboard">
+          <div>Change direction:</div>
+
+          <!-- Player 1 -->
+          <div>
+            <table class="directionkeys">
+              <tr><td class="empty"></td><td>Up</td><td class="empty"></td></tr>
+              <tr><td>Left</td><td>Down</td><td>Right</td></tr>
+            </table>
+          </div>
+
+          <!-- Player 2 -->
+          <div>
+            <table class="directionkeys">
+              <tr><td class="empty"></td><td>W</td><td class="empty"></td></tr>
+              <tr><td>A</td><td>S</td><td>D</td></tr>
+            </table>
+          </div>
+
+          <!-- Player 3 -->
+          <div>
+            <table class="directionkeys">
+              <tr><td class="empty"></td><td>I</td><td class="empty"></td></tr>
+              <tr><td>J</td><td>K</td><td>L</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="keyboard">
+          <div>Use power:</div>
+          <div>Shift / Control / Numpad 0</div>
+          <div>Z / C</div>
+          <div>N / .</div>
+        </div>
+        <div class="keyboard">
+          <div>Enter game:</div>
+          <div>Enter</div>
+          <div>E</div>
+          <div>O</div>
+        </div>
+        <div class="keyboard">
+          <div>Leave game:</div>
+          <div>Backspace</div>
+          <div>Q</div>
+          <div>U</div>
+        </div>
+      </div>
+      <div class="touch">
+        <p>The touch controller at the bottom of the screen is used to
+        control your worm. The center button will enter the game or respawn
+        (if you are dead) or use a powerup if you are alive. The arrows
+        will turn your worm in that direction.</p>
+      </div>
+      <p>You can change your player names above and then press [Enter] or
+      click/tap outside this dialog to dismiss these instructions. Press Escape
+      at any time to return to the lobby.</p>
+    </div>
+    <div class="dialog-footer">
+      <a class="github-link" href="https://github.com/flackr/wormy/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</div>
+<div id="game">
+  <canvas id="gameCanvas" width="80" height="50"></canvas>
+  <div id="respawn-banner" class="respawn-banner" hidden></div>
+  <div id="gameinfo">
+    <div class="dialog">
+      <div id="room-status-bar" class="room-status-bar" hidden>
+        <span id="room-status-title" class="room-title"></span>
+        <span id="room-level-badge" class="status-badge"></span>
+        <span id="room-code-badge" class="status-badge"></span>
+        <span id="room-role-badge" class="status-badge"></span>
+        <span id="reconnecting-badge" class="status-badge reconnecting" hidden>
+          <span class="reconnect-spinner"></span>
+          <span id="reconnecting-text">Reconnecting...</span>
+        </span>
+        <span class="room-status-actions">
+          <button id="voice-ptt-btn" class="icon-btn" type="button" title="Hold to talk (Space)" aria-label="Hold to talk (Space)" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="voice-mute-btn" class="icon-btn" type="button" title="Mute microphone" aria-label="Mute microphone" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <line class="mic-slash" x1="2" y1="14" x2="14" y2="2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 1.6v1.7M8 12.7v1.7M1.6 8h1.7M12.7 8h1.7M3.5 3.5l1.2 1.2M11.3 11.3l1.2 1.2M12.5 3.5l-1.2 1.2M4.7 11.3l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+          </button>
+          <button id="copy-invite-btn" class="icon-btn" type="button" title="Copy invite link" aria-label="Copy invite link" hidden>
+            <svg class="icon-link" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M6.8 9.2l2.4-2.4M5.4 6.6L3.6 8.4a2.5 2.5 0 0 0 3.5 3.5l1.8-1.8M10.6 9.4l1.8-1.8a2.5 2.5 0 0 0-3.5-3.5L7.1 5.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="icon-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <polyline points="2.8,8.4 6.5,12 13.2,4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button id="leave-game-btn" class="icon-btn" type="button" title="Leave game (Esc)" aria-label="Leave game">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 5l3 3-3 3M13.5 8H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </span>
+      </div>
+      <div id="players" class="players-strip"></div>
+    </div>
+  </div>
+</div>
+<div id="voice-volume-popover" class="voice-volume-popover" hidden>
+  <div class="voice-popover-header">
+    <span id="voice-popover-name" class="voice-popover-name"></span>
+    <span id="voice-popover-status" class="voice-popover-status"></span>
+  </div>
+  <label id="voice-popover-slider-row" class="voice-popover-slider-row">
+    <span id="voice-popover-slider-label">Volume:</span>
+    <input type="range" id="voice-popover-volume" min="0" max="2" step="0.05" value="1">
+    <span id="voice-popover-volume-value" class="setting-value">100%</span>
+  </label>
+  <div class="voice-popover-actions">
+    <button id="voice-popover-mute-btn" type="button">Mute</button>
+    <button id="voice-popover-settings-btn" type="button" hidden>Voice settings</button>
+  </div>
+</div>
+<div id="templates">
+  <table>
+    <tr id="gameItem" class="game">
+      <td><span class="name"></span></td>
+      <td><span class="players"></span></td>
+      <td><span class="level"></span></td>
+      <td><span class="speed"></span></td>
+      <td><span class="visibility"></span></td>
+      <td><button class="join">Join</button></td>
+    </tr>
+  </table>
+  <div id="player" class="player">
+    <button type="button" class="voice-indicator off" title="Voice off" aria-label="Voice volume"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="speaker-body" d="M2 6h2.6L8 3v10L4.6 10H2z"/><path class="speaker-wave-1" d="M10.2 5.6a3.2 3.2 0 0 1 0 4.8" fill="none" stroke-width="1.5" stroke-linecap="round"/><path class="speaker-wave-2" d="M12.2 3.6a6 6 0 0 1 0 8.8" fill="none" stroke-width="1.5" stroke-linecap="round"/><line class="speaker-slash" x1="2" y1="14" x2="14" y2="2" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <span class="power-badge" data-power="0" title="No powerup">
+      <span class="power-fill"></span>
+      <svg class="power-icon power-icon-1" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><polygon points="9.5,1.5 3.5,9 7.8,9 6.5,14.5 12.5,7 8.2,7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <svg class="power-icon power-icon-2" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.8 2l3.2 3.2-1.4 1.4-3.2-3.2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><line x1="10.8" y1="5.2" x2="6.6" y2="9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 7.8l3.2 3.2-2.2 2.2c-1 1-2.5 1-3.3.2s-.8-2.3.2-3.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <svg class="power-icon power-icon-3" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.2v11.6M4.8 5.4L8 2.2l3.2 3.2M4.8 10.6L8 13.8l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="power-icon power-icon-4" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><polygon points="8,1.8 13.5,4.9 13.5,11.1 8,14.2 2.5,11.1 2.5,4.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><polyline points="2.5,4.9 8,8 13.5,4.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><line x1="8" y1="8" x2="8" y2="14.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </span>
+    <span class="name"></span>
+    <span class="ping"></span>
+    <span class="length-meter">
+      <span class="bar"></span>
+      <span class="length-pct">0%</span>
+    </span>
+  </div>
+  <div id="waitingPlayer" class="player waiting">
+    <button type="button" class="voice-indicator off" title="Voice off" aria-label="Voice volume"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="speaker-body" d="M2 6h2.6L8 3v10L4.6 10H2z"/><path class="speaker-wave-1" d="M10.2 5.6a3.2 3.2 0 0 1 0 4.8" fill="none" stroke-width="1.5" stroke-linecap="round"/><path class="speaker-wave-2" d="M12.2 3.6a6 6 0 0 1 0 8.8" fill="none" stroke-width="1.5" stroke-linecap="round"/><line class="speaker-slash" x1="2" y1="14" x2="14" y2="2" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <span class="name"></span>
+    <span class="ping"></span>
+    <span class="waiting-status"><span class="status-text"></span></span>
+  </div>
+</div>
+</body>
+</html>

@@ -143,12 +143,10 @@ wormy.Client = function() {
     if (fromQuery) return fromQuery;
     var hash = (window.location.hash || '').replace(/^#/, '').trim();
     if (!hash) return '';
-    if (hash.indexOf('room=') === 0) {
-      return decodeURIComponent(hash.slice(5)).trim();
-    }
-    if (hash.indexOf('=') === -1) {
-      return decodeURIComponent(hash).trim();
-    }
+    try {
+      if (hash.indexOf('room=') === 0) return decodeURIComponent(hash.slice(5)).trim();
+      if (hash.indexOf('=') === -1) return decodeURIComponent(hash).trim();
+    } catch (_) { return ''; }
     return '';
   }
 
@@ -266,7 +264,7 @@ wormy.Client = function() {
                    '#800', // Wall colour.
                    '#760', // Food colour.
                    // Player colours.
-                   '#f08018', '#f00', '#0f0', '#55f',
+                   '#a0e937', '#ff84ab', '#47e6f3', '#ffad36',
                    '#f0f', '#c8a020', '#aaa', '#f8f',
                    '#080', '#80a', '#fb6', '#88f',
                    '#a06', '#0ee', '#9a4', '#22f'];
@@ -428,6 +426,12 @@ wormy.Client = function() {
       }
 
       $('create-game').addEventListener('click', this.createGame.bind(this));
+      $('watch-arena').addEventListener('click', function() { self.hideDialog(); });
+      $('join-arena').addEventListener('click', function() {
+        self.hideDialog();
+        self.handleAudioUnlock_();
+        self.handlePointerAt();
+      });
       if ($('game-speed') && $('game-speed-value')) {
         $('game-speed-value').textContent = $('game-speed').value;
         $('game-speed').addEventListener('input', function() {
@@ -1420,7 +1424,7 @@ wormy.Client = function() {
       var badge = $('lobby-user-badge');
       if (auth) {
         if (badge) {
-          badge.textContent = auth.user.alias + ' (@' + auth.user.username + ')';
+          badge.textContent = auth.user.alias;
         }
         if (authEl) authEl.setAttribute('hidden', true);
         if (mainEl) mainEl.removeAttribute('hidden');
@@ -1598,8 +1602,7 @@ wormy.Client = function() {
       }
       if ($('room-role-badge')) {
         $('room-role-badge').textContent = this.activeRoom_.isBroadcaster
-          ? 'Host (epoch ' + this.activeRoom_.epoch + ')'
-          : 'Peer (epoch ' + this.activeRoom_.epoch + ')';
+          ? 'Local' : 'Online';
       }
     },
 
@@ -1704,6 +1707,10 @@ wormy.Client = function() {
         this.resetTurnQueue_(j);
       }
       this.resetPlayers([]);
+      if (new URLSearchParams(location.search).has('local')) {
+        location.replace('./');
+        return;
+      }
       this.updateRespawnBanner_();
       setRoomCodeInUrl(null);
       this.updateRoomStatusBar_();
@@ -1836,8 +1843,13 @@ wormy.Client = function() {
             'click': bind(this, this.hideDialog),
             'touchstart': bind(this, this.hideDialog),
             'keydown': function(e) {
-              if (e.keyCode == 27 || (e.keyCode == 13 && dialog.id === 'instructions'))
+              if (e.keyCode == 27 || (e.keyCode == 13 && dialog.id === 'instructions')) {
                 self.hideDialog();
+                if (e.keyCode === 13 && e.target.tagName !== 'BUTTON') {
+                  e.preventDefault();
+                  self.handlePointerAt();
+                }
+              }
             },
           }], [dialog, {
             'click': stopProp,
@@ -1923,7 +1935,8 @@ wormy.Client = function() {
         if (moved || fxNeedsRedraw) {
           this.redraw(false);
         }
-      } else if (fxNeedsRedraw) {
+      } else if (fxNeedsRedraw || (this.started && !this.flags.retro &&
+          this.state_.p.length && this.settings_.visualEffects)) {
         this.redraw(true);
       }
     },
@@ -2136,6 +2149,7 @@ wormy.Client = function() {
       if (!this.connection_) return;
       var i = 0;
       if (this.localPlayers_[i].w >= 0) {
+        if (!this.state_.p[this.localPlayers_[i].w]) return;
         if (this.state_.p[this.localPlayers_[i].w].s == 1) {
           this.resetWorm_(this.localPlayers_[i].w);
           return;
@@ -2163,6 +2177,7 @@ wormy.Client = function() {
       } else {
         if (this.connection_) {
           if (this.localPlayers_[0].w >= 0) {
+            if (!this.state_.p[this.localPlayers_[0].w]) return;
             if (this.state_.p[this.localPlayers_[0].w].s == 1) {
               // If the worm is currently dead, then reset.
               this.resetWorm_(this.localPlayers_[0].w);
@@ -2249,6 +2264,7 @@ wormy.Client = function() {
                 } else if (j >= 6) { // Use power.
                   if (e.repeat) return;
                   var powerWorm = this.state_.p[this.localPlayers_[i].w];
+                  if (!powerWorm) return;
                   if (powerWorm && powerWorm.p == 3) {
                     this.resetTurnQueue_(i);
                   }
@@ -3128,6 +3144,7 @@ wormy.Client = function() {
         dy,
         blockSize,
         spriteSheet ? 1 : 0,
+        GardenScene.terrain.naturalWidth,
         this.settings_ && this.settings_.gridLines ? 1 : 0,
       ].join('|');
       if (this.bgCanvas_ && this.canvasState && this.bgKey_ === bgKey) {
@@ -3146,7 +3163,16 @@ wormy.Client = function() {
         for (var i = 0; i < x2 - x1; i++) {
           for (var j = 0; j < y2 - y1; j++) {
             var s = state.l[y1 + j][x1 + i][1];
-            this.drawSprite(bgCtx, spriteSheet, blockSize, s == 1 ? 1 : 0, 0, i, j);
+            bgCtx.fillStyle = (i+j)%2 ? '#164d44' : '#12473f';
+            bgCtx.fillRect(i*blockSize, j*blockSize, blockSize, blockSize);
+            if (s == 1) {
+              if (GardenScene.terrain.naturalWidth) {
+                GardenScene.stamp(bgCtx, GardenScene.terrain, this.level%6,
+                  (i+.5)*blockSize, (j+.5)*blockSize, blockSize*1.22);
+              } else {
+                this.drawSprite(bgCtx, spriteSheet, blockSize, 1, 0, i, j);
+              }
+            }
             this.drawTileGrid_(bgCtx, i, j, blockSize);
           }
         }
@@ -3205,11 +3231,53 @@ wormy.Client = function() {
               this.fx_.drawGroundEffects(ctx, state, blockSize);
             }
             for (var f = 0; f < state.food.length; f++) {
+              var item = state.food[f];
+              if (item[2]) {
+                GardenScene.powerSeed(ctx,item[2],(item[1]+.5)*blockSize,
+                  (item[0]+.5)*blockSize,blockSize,this.settings_.visualEffects ? performance.now()/1000 : 0);
+                continue;
+              }
+              if (GardenScene.fruit.naturalWidth) {
+                GardenScene.stamp(ctx, GardenScene.fruit, (item[0]+item[1])%3,
+                  (item[1]+.5)*blockSize, (item[0]+.5)*blockSize, blockSize*1.35);
+                continue;
+              }
               this.drawSprite(ctx, spriteSheet, blockSize, 5, (1 + state.food[f][2]), state.food[f][1], state.food[f][0]);
             }
           }
           ctx.globalAlpha = layer == 0 ? 0.3 : 1;
           for (var i = 0; i < state.p.length; i++) {
+            var player = state.p[i];
+            // Preserve split-layer burrow transitions and death sprites.
+            if (player.s === 0 && player.t.length &&
+                player.t.every(function(cell) { return cell[2] === 1; })) {
+              if (layer === 1) {
+                var boost = player.p === 1 && player.f;
+                var freeze = player.p === 4 && player.f;
+                var interval = boost ? 1 : this.moveInterval;
+                var frame = (this.now()-this.gameStartTime_)/this.gameInterval;
+                var alpha = freeze || !this.settings_.visualEffects ? 1 :
+                  Math.max(0, Math.min(1,(frame-state.f+state.f%interval)/interval));
+                var body = player.t.map(function(p, j) {
+                  var prev = player.t[j+1] || p;
+                  var k = Math.abs(prev[0]-p[0])+Math.abs(prev[1]-p[1])>1 ? 1 : alpha;
+                  return {x:(prev[1]+.5+(p[1]-prev[1])*k)*blockSize,
+                          y:(prev[0]+.5+(p[0]-prev[0])*k)*blockSize};
+                });
+                if (player.p === 3 && body.length > 1) {
+                  var tail = body[body.length-1];
+                  var charged = player.e >= this.powers[3].activation;
+                  GardenWorm.draw(ctx,[tail],blockSize*.83,performance.now()/1000,{
+                    color:drawStyle[i+3], ghost:!charged, shield:charged, reduced:true
+                  });
+                }
+                GardenWorm.draw(ctx,body,blockSize,performance.now()/1000,{
+                  dir:player.t[0][3], color:drawStyle[i+3], boost:boost, shield:freeze,
+                  reduced:!this.settings_.visualEffects
+                });
+              }
+              continue;
+            }
             for (var j = 0; j < state.p[i].t.length; j++) {
               if (state.p[i].t[j][2] != layer)
                 continue;

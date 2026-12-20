@@ -1,67 +1,54 @@
-# Wormy
+# Wormy · Garden Quest
 
-**Wormy** is a real-time online and local multiplayer snake game where you compete to eat food, outmaneuver rivals with tactical powerups, and grow into the longest worm on the board.
+[Play on Canadaverse](https://canadaverse.org/games/wormy/) · [Original Wormy by Robert Flack](https://github.com/flackr/wormy)
 
-Play directly in your browser at **[https://wormy.serializer.ca/](https://wormy.serializer.ca/)** — no downloads required, and installable as a Progressive Web App on desktop and mobile.
+A garden adventure and multiplayer arena for browsers. No accounts or downloads required. Progress, scores, settings and your solo worm selection stay in the current browser.
 
----
+![Garden Quest](gfx/garden.webp)
 
-## How to Play
+## Solo
 
-Steer your worm around the arena to collect food and grow longer while avoiding walls, other worms, and your own body.
+Choose **Play** to continue or **Worlds** to start in any of six gardens. Each has ten stages. Collect fruit, build a combo, reach a score or find the portals. Watch the goal at the top of the screen. Computer-controlled worms compete for fruit from stage three.
 
-- **Win a level:** Grow to at least **100 units long** and **3× longer** than the next-longest worm to win the round and advance everyone to the next map.
-- **8 Arenas:** Progress through 8 distinct levels featuring walls, corridors, and wrap-around border openings.
-- **Instant Respawn:** If you crash, press your join/respawn key (or tap the center button on touch screens) to jump right back into the action and take down the leader.
+- Steer with the arrows, WASD, the touch buttons or a swipe. Tap to start straight ahead.
+- Hold Space, Shift or Boost to sprint. Release to recharge. Escape or P pauses the game.
+- Avoid rocks, the edge, other worms and your tail. In the campaign you have three lives per stage.
+- Eat again within four seconds for up to 5× points. Gold fruit is worth 100 base points and three segments. A shield deflects a collision. A magnet attracts nearby fruit for eight seconds.
+- The **Worms** menu previews all six skins. Settings include grid lines, sound, music and reduced motion.
 
----
+| Mode | Rules |
+| --- | --- |
+| Garden Quest | 60 stages with deterministic maps designed for portrait or landscape play |
+| Daily Dash | Two minutes to score on a map seeded by the UTC date and screen orientation |
+| Endless | One life. Every 12 fruit advances the garden and increases the challenge |
+| Zen Garden | Wraparound edges, automatic recovery and no time limit |
 
-## Powerups
+## Friends
 
-Eating colored food grants the matching powerup. Each powerup uses an energy bar that automatically recharges whenever the powerup is not active. Picking up a different color switches you to that powerup and resets its charge.
+Open [Online rooms](https://canadaverse.org/games/wormy/arena.html) for an invite code or public room. **Shared keyboard** runs locally and needs no server after the first successful installation. The original eight layouts rotate with procedurally generated arenas. Reach at least 100 segments and triple the next worm’s length to win.
 
-| Color | Powerup | Effect |
-| --- | --- | --- |
-| **Yellow** | **Speed** | Doubles your movement speed to race for food or cut off opponents. |
-| **Red** | **Burrow** | Tunnel underground beneath walls and other worms to escape traps or set up ambushes. |
-| **Green** | **Reverse** | Instantly flip your worm end-to-end so your tail becomes your head and escape tight corners. |
-| **Blue** | **Freeze** | Pause in place while freely turning your head. Automatically triggers right before a crash if you have enough energy. |
+| Player | Steer | Join or respawn | Power | Leave worm |
+| --- | --- | --- | --- | --- |
+| 1 | Arrows | Enter | Shift, Ctrl, Num 0 | Backspace |
+| 2 | WASD | E | Z or C | Q |
+| 3 | IJKL | O | N or period | U |
 
----
+Yellow seeds boost speed, red burrows, green reverses your worm and blue freezes it. Press R for retro graphics or Escape to exit. Phones have a direction pad and a central action button. These arena controls differ from the solo controls.
 
-## Features
+Rooms run on a same-origin relay using the original simulation. Players join as guests. There is no voice channel or external Lobby sign-in. A private room is visible to anyone with its link. The relay keeps matches in memory and can keep playing when the room creator leaves.
 
-- **Online Peer-to-Peer Multiplayer:** Host or join **Public**, **Friends-only**, or **Private (invite code)** rooms with configurable game speed (`0–10`) and one-click invite links. Seamless host migration keeps the match running even if the original host leaves, and brief disconnect protection lets you reclaim your worm if your connection blips.
-- **Shared-Keyboard Local Multiplayer:** Play with up to **3 players on one keyboard** — either on your own or together in the same online room with remote friends.
-- **Desktop & Mobile Touch Support:** Responsive keyboard controls with input turn queueing for tight, reliable corners, plus an on-screen touch D-pad and power/respawn button for phones and tablets.
-- **Built-in Voice Chat:** Talk with players in your room using **Voice activation** (with an adjustable threshold and live mic level meter), **Push-to-talk** (`Space`), **Open mic**, or **Listen only** mode. Click any player's speaker icon in the HUD to adjust their individual volume or mute them.
-- **Customizable Visuals & Audio:**
-  - **Visual effects:** Lightning arcs for Speed, digging dirt and cave mouths for Burrow, frost and icy shine for Freeze, and a waking tail-eye for Reverse (toggleable in Settings).
-  - **Sound effects:** Distinct audio cues for eating food, activating and channeling powerups (for all players), spawning, and crashing.
-  - **Alignment grid:** Optional semi-transparent grid lines over map tiles for precision turns.
-  - **Retro mode:** Press `R` at any time to switch to classic solid-block visuals.
-  - All preferences are automatically saved in your browser.
+## Development
 
----
+Use Node 22.18 or later. The browser client is static and needs no bundler.
 
-## Controls
+```sh
+npm ci --prefix relay --ignore-scripts
+node --test tests/*.cjs relay/test.cjs
+node relay/server.cjs --dev
+```
 
-### Keyboard (up to 3 local players)
+Open [the local game](http://127.0.0.1:19960/). [Relay notes](relay/README.md) describe production hosting. Keep `relay/` out of the public folder. Static-only hosting supports the solo games and shared keyboard. Bump `CACHE_VERSION` in `sw.js` with every client update.
 
-| Action | Player 1 | Player 2 | Player 3 |
-| --- | --- | --- | --- |
-| **Move** | Arrow Keys | `W` `A` `S` `D` | `I` `J` `K` `L` |
-| **Use Powerup** | `Shift` / `Ctrl` / `Numpad 0` | `Z` / `C` | `N` / `.` |
-| **Join / Respawn** | `Enter` | `E` | `O` |
-| **Leave Worm** | `Backspace` | `Q` | `U` |
+## Credits
 
-### Global Shortcuts
-
-- **`R`** — Toggle Retro mode
-- **`Space`** — Hold to talk (when Voice chat is set to Push-to-talk)
-- **`Escape`** — Return to the lobby
-
-### Touch Controls
-
-- Tap or slide on the on-screen **D-pad** to steer your worm.
-- Tap the **center button** to join or respawn when out of play, or to activate your powerup while alive.
+Based on [flackr/wormy](https://github.com/flackr/wormy), distributed under the [MIT license](LICENSE.md). The new garden, interface and collectible art was created with OpenAI image generation. The worm is drawn and animated in code using Canvas. Fredoka and Nunito are bundled under their [respective](fonts/fredoka-LICENSE.txt) [OFL licenses](fonts/nunito-LICENSE.txt).
