@@ -131,11 +131,14 @@
     ctx.restore();
   }
 
-  function segments(snake, s, a) {
+  function segments(snake, s, a, offset = 0.5) {
     return snake.body.map((p, i) => {
       const from = snake.prev[i] || p;
       const k = Math.abs(from.x - p.x) + Math.abs(from.y - p.y) > 1 ? 1 : a;
-      return { x: (from.x + 0.5 + (p.x - from.x) * k) * s, y: (from.y + 0.5 + (p.y - from.y) * k) * s };
+      return {
+        x: (from.x + offset + (p.x - from.x) * k) * s,
+        y: (from.y + offset + (p.y - from.y) * k) * s,
+      };
     });
   }
 
@@ -341,5 +344,16 @@
     ctx.fillText(['', 'ϟ', '↓', '↔', '❄'][type], 0, s * 0.04);
     ctx.restore();
   }
-  globalThis.GardenScene = { Scene, biomes, fireflies, stamp, terrain, fruit, powerSeed };
+  globalThis.GardenScene = {
+    Scene,
+    biomes,
+    fireflies,
+    stamp,
+    terrain,
+    fruit,
+    powerSeed,
+    segments,
+    items,
+    shades,
+  };
 })();

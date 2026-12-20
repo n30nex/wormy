@@ -8,7 +8,7 @@
       name="description"
       content="Play Wormy Garden Quest on Canadaverse. Grow through 60 garden stages, try the daily challenge or invite friends into an arena."
     />
-    <title>Wormy · Garden Quest</title>
+    <title>Wormy · Garden Quest 3D</title>
     <link rel="icon" href="icon_128.png" />
     <link rel="manifest" href="manifest.json" />
     <link rel="preload" href="gfx/garden.webp" as="image" />
@@ -17,6 +17,11 @@
     <script defer src="js/garden-worm.js"></script>
     <script defer src="js/garden-scene.js"></script>
     <script defer src="js/garden-audio.js"></script>
+    <script defer src="js/three.min.js"></script>
+    <script defer src="js/garden-worm3d.js"></script>
+    <script defer src="js/garden-world3d.js"></script>
+    <script defer src="js/garden-props3d.js"></script>
+    <script defer src="js/garden-3d.js"></script>
     <script defer src="js/garden.js"></script>
     <script defer src="js/main.js"></script>
   </head>
@@ -86,6 +91,9 @@
       </div>
       <footer>
         <div id="tips"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Steer</div>
+        <button id="camera" data-action="camera" hidden>
+          <i data-icon="camera"></i><span></span><kbd>C</kbd>
+        </button>
         <div id="bonus"></div>
         <div id="dpad" aria-label="Steer">
           <button data-dir="3" aria-label="Turn left" data-icon="left"></button>

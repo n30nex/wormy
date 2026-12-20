@@ -1,6 +1,6 @@
 // Only manage assets belonging to this installation. Other games on the same
 // origin have their own offline caches. Never cache room requests or invites.
-const CACHE_VERSION = 29;
+const CACHE_VERSION = 30;
 const scope = self.registration.scope;
 const prefix = 'garden-quest:' + scope + ':';
 const name = prefix + CACHE_VERSION;
@@ -34,6 +34,11 @@ const files = [
   'js/garden-game.js',
   'js/garden-scene.js',
   'js/garden-worm.js',
+  'js/three.min.js',
+  'js/garden-3d.js',
+  'js/garden-worm3d.js',
+  'js/garden-world3d.js',
+  'js/garden-props3d.js',
   'js/garden-lobby.js',
   'js/wormy-client.js',
   'js/wormy-common.js',
@@ -44,7 +49,14 @@ const files = [
 ];
 const urls = new Set(files.map((path) => new URL(path, scope).href));
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(name).then((cache) => cache.addAll([...urls])));
+  // Activate only after all the scripts and the local 3D engine are cached.
+  // Already open matches keep running, reloads get the new client.
+  event.waitUntil(
+    caches
+      .open(name)
+      .then((cache) => cache.addAll([...urls]))
+      .then(() => self.skipWaiting()),
+  );
 });
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !urls.has(event.request.url)) return;

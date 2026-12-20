@@ -16,6 +16,16 @@ dependencies. Keep `sw.js` scoped to the game directory, update the file list
 and increment the cache version with asset edits. Never publish the relay
 directory or node_modules under the static document root.
 
+The default view is WebGL 2. `js/garden-3d.js` owns the renderer, cameras and
+arena adapter. The other three `garden-*3d.js` scripts generate geometry.
+Keep Three.js self-hosted and licensed. The checked-in r182 bundle uses
+esbuild 0.27.4 on three@0.182.0/build/three.module.js with bundle, minify,
+IIFE format, global name THREE, `supported: { 'template-literal': false }`
+and the complete upstream LICENSE as a banner.
+There is no client build step. World X/Z correspond to cell centers x/y
+with height along +Y. Keep the Canvas fallback and solo simulation independent
+of the 3D renderer. Cached solo progress uses the original storage key.
+
 Guidance for AI coding agents and developers working on **Wormy**.
 
 ## Project Overview

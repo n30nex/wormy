@@ -159,7 +159,21 @@ body {
 #gameCanvas {
   background: #062d31;
 }
-#game:has(.room-status-bar[hidden]) #gameCanvas {
+#arenaView {
+  position: relative;
+  background: #04282f;
+}
+#arenaView .stage3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+#arenaView.play3d #gameCanvas {
+  position: relative;
+  background: transparent;
+}
+#game:has(.room-status-bar[hidden]) #arenaView {
   visibility: hidden;
 }
 @media (max-width: 590px) {

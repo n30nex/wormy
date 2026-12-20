@@ -12,6 +12,8 @@ Choose **Play** to continue or **Worlds** to start in any of six gardens. Each h
 
 - Steer with the arrows, WASD, the touch buttons or a swipe. Tap to start straight ahead.
 - Hold Space, Shift or Boost to sprint. Release to recharge. Escape or P pauses the game.
+- The **Follow** camera tracks your worm. The corner map shows the whole garden, with a white dot for your head. Press **C** or tap the camera to switch to **Board** for a fixed view of the entire island.
+- **Reduce motion** locks the 3D camera to Board. **3D graphics** in Settings switches both solo and multiplayer between WebGL 2 and Canvas. Devices without WebGL 2 automatically use Canvas.
 - Avoid rocks, the edge, other worms and your tail. In the campaign you have three lives per stage.
 - Eat again within four seconds for up to 5× points. Gold fruit is worth 100 base points and three segments. A shield deflects a collision. A magnet attracts nearby fruit for eight seconds.
 - The **Worms** menu previews all six skins. Settings include grid lines, sound, music and reduced motion.
@@ -49,6 +51,8 @@ node relay/server.cjs --dev
 
 Open [the local game](http://127.0.0.1:19960/). [Relay notes](relay/README.md) describe production hosting. Keep `relay/` out of the public folder. Static-only hosting supports the solo games and shared keyboard. Bump `CACHE_VERSION` in `sw.js` with every client update.
 
+With Playwright and a WebGL 2 capable Chromium installed, run `node tests/browser/graphics.cjs` against that server. Set `BROWSER_CHANNEL` to `msedge` to use Edge. The check exercises both cameras, context loss, the graphics preference, reduced motion, arena rendering and a browser without WebGL.
+
 ## Credits
 
-Based on [flackr/wormy](https://github.com/flackr/wormy), distributed under the [MIT license](LICENSE.md). The new garden, interface and collectible art was created with OpenAI image generation. The worm is drawn and animated in code using Canvas. Fredoka and Nunito are bundled under their [respective](fonts/fredoka-LICENSE.txt) [OFL licenses](fonts/nunito-LICENSE.txt).
+Based on [flackr/wormy](https://github.com/flackr/wormy), distributed under the [MIT license](LICENSE.md). The garden backdrops, interface and collectible art were created with OpenAI image generation. The animated worm, scenery and pickups are procedural meshes. The renderer uses [Three.js r182](https://github.com/mrdoob/three.js/tree/r182) with the MIT license included in [the local bundle](js/three.min.js). Fredoka and Nunito are bundled under their [respective](fonts/fredoka-LICENSE.txt) [OFL licenses](fonts/nunito-LICENSE.txt).
