@@ -281,7 +281,7 @@ var wormy = function() {
     return (factor-1.0)*prop+1.0;
   };
 
-  var tailInitial = 5;
+  var tailInitial = 10;
   var tailInc = 8;
 
   var Game = function() {

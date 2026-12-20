@@ -1,0 +1,189 @@
+@font-face {
+  font-family: Fredoka;
+  font-weight: 700;
+  src: url(../fonts/fredoka-latin-700-normal.woff2);
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 700;
+  src: url(../fonts/nunito-latin-700-normal.woff2);
+}
+body {
+  background: #062d31 url(../gfx/garden.webp) center / cover;
+  font:
+    700 16px Nunito,
+    sans-serif;
+  color: #fffaeb;
+}
+#dialogs {
+  z-index: 6;
+  overflow: auto;
+  background: #00192188;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+#dialogs .dialog {
+  background: linear-gradient(140deg, #125056f9, #042c35fb);
+  box-shadow: 0 10px 34px #001b24aa;
+  border: 2px solid #7eb79e;
+  border-radius: 24px;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 18px 0;
+  color: #f9ffef;
+}
+#dialogs h2 {
+  font:
+    700 28px Fredoka,
+    sans-serif;
+  color: #fff9da;
+  margin-bottom: 0;
+}
+#dialogs p {
+  line-height: 1.5;
+}
+#dialogs .dialog > .dialog-footer,
+#room-role-badge:empty,
+#room-code-badge:empty,
+.voice-indicator,
+#voice-mute-btn,
+#voice-ptt-btn {
+  display: none !important;
+}
+.garden-home {
+  display: block;
+  text-decoration: none;
+  color: #adf2e1;
+  padding: 10px 15px;
+}
+#dialogs .dialog .tabs {
+  gap: 6px;
+  border: none;
+  margin: 20px 0;
+}
+#dialogs .dialog .tabs > * {
+  text-align: center;
+  flex: 1;
+  font:
+    700 17px Fredoka,
+    sans-serif;
+  color: #caf5e4;
+  border: 1px solid #7ef1d848;
+  background: #10434b;
+  border-radius: 14px;
+  padding: 10px 6px;
+  cursor: pointer;
+}
+#dialogs .dialog .tabs > [active] {
+  background: #267569;
+  border-color: #d5f6a4;
+  color: #fffdd8;
+}
+#dialogs button,
+#dialogs input,
+#dialogs select {
+  font:
+    700 15px Nunito,
+    sans-serif;
+  padding: 8px 12px;
+  border-radius: 11px;
+  box-sizing: border-box;
+  min-width: 0;
+  color: #feffe2;
+  background: #06333d;
+  border: 1px solid #619681;
+}
+#dialogs button {
+  font-family: Fredoka, sans-serif;
+  background: #226360;
+  cursor: pointer;
+}
+#dialogs button:hover,
+#dialogs .tabs > *:hover {
+  filter: brightness(1.26);
+}
+#dialogs button[type='submit'],
+#dialogs #create-game,
+#dialogs #join-arena {
+  background: linear-gradient(#c9fa4c, #71d511);
+  color: #18400e;
+  border-color: #dcffa4;
+  box-shadow: 0 3px #488a18;
+}
+#dialogs #join-arena,
+#dialogs #create-game {
+  padding: 10px 21px;
+  font-size: 18px;
+  margin: 8px 8px 8px 0;
+}
+#dialogs .create-game-panel {
+  gap: 16px;
+}
+#dialogs .create-game-panel label {
+  justify-content: space-between;
+}
+#dialogs .lobby-toolbar {
+  margin-bottom: 14px;
+}
+#dialogs input {
+  accent-color: #adf545;
+}
+#dialogs .lobby-error {
+  color: #ffbcb3;
+}
+#wormy-game-list {
+  width: 100%;
+  font-size: 14px;
+  table-layout: auto;
+  border-spacing: 2px;
+  overflow-wrap: anywhere;
+}
+#wormy-game-list td {
+  padding: 8px 2px;
+}
+#wormy-game-list tr:first-child {
+  color: #fce483;
+}
+#wormy-game-list .empty-row td {
+  padding: 12px;
+}
+#gameinfo .dialog {
+  background: #072b31f5;
+  border-color: #6f9d8a;
+}
+.room-status-bar {
+  font-family: Nunito, sans-serif;
+}
+#gameCanvas {
+  background: #062d31;
+}
+#game:has(.room-status-bar[hidden]) #gameCanvas {
+  visibility: hidden;
+}
+@media (max-width: 590px) {
+  #dialogs .dialog {
+    padding: 4px;
+  }
+  #dialogs .dialog .tabs > * {
+    font-size: 14px;
+  }
+  #wormy-game-list td:nth-child(4),
+  #wormy-game-list td:nth-child(5) {
+    display: none;
+  }
+  #dialogs .join-code-form input {
+    width: 124px;
+  }
+  #dialogs .create-game-panel label {
+    flex-wrap: wrap;
+  }
+  #dialogs input:not([type='checkbox']),
+  #dialogs select {
+    max-width: 100%;
+  }
+  #dialogs .dialog > div {
+    overflow: auto;
+  }
+}
