@@ -8,6 +8,7 @@
   const audio = GardenAudio;
   const modes = { tour: 'Garden Quest', daily: 'Daily Dash', endless: 'Endless', zen: 'Zen Garden' };
   const icons = {
+    camera: 'M3 7h4l2-3h6l2 3h4v13H3z M15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0',
     help: 'M9 8a3.2 3.2 0 1 1 5 2.7C12.2 12 12 12.6 12 14m0 4v.15 M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0',
     sound: 'M3 9h4l5-5v16l-5-5H3z M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
     mute: 'M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',
@@ -46,6 +47,8 @@
     sound: true,
     music: true,
     grid: true,
+    depth: true,
+    camera: 'follow',
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     stage: 1,
     cleared: {},
@@ -55,6 +58,15 @@
   try {
     Object.assign(data, JSON.parse(localStorage.getItem(key)));
   } catch {}
+  let view;
+  function renderer() {
+    if (!data.depth) return null;
+    if (view === undefined) view = window.Garden3D?.create(resize) || null;
+    return view?.available ? view : null;
+  }
+  function following() {
+    return data.camera === 'follow' && !data.reduced;
+  }
   function save() {
     try {
       localStorage.setItem(key, JSON.stringify(data));
@@ -99,11 +111,30 @@
       header.offsetHeight -
       footer.offsetHeight;
     const size = Math.max(2, Math.floor(Math.min(w / g.w, h / g.h) * 4) / 4);
-    const pixels = Math.max(2, Math.round(size * Math.min(devicePixelRatio, 2)));
-    canvas.width = g.w * pixels;
-    canvas.height = g.h * pixels;
-    header.style.width = footer.style.width = canvas.style.width = g.w * size + 'px';
-    canvas.style.height = g.h * size + 'px';
+    const depth = renderer();
+    $('camera').hidden = !depth || data.reduced;
+    $('camera').querySelector('span').textContent = following() ? 'Follow' : 'Board';
+    $('camera').title = following() ? 'Show full board (C)' : 'Follow your worm (C)';
+    $('camera').setAttribute('aria-label', $('camera').title);
+    $('field').classList.toggle('play3d', !!depth);
+    $('field').classList.toggle('follow', following());
+    if (depth) {
+      const width = Math.floor(Math.min(w, h * 2.5));
+      const height = Math.floor(Math.min(h, w * 1.8));
+      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2500000 / (width * height)));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      header.style.width = footer.style.width = canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      depth.attach(canvas);
+    } else {
+      view?.detach();
+      const pixels = Math.max(2, Math.round(size * Math.min(devicePixelRatio, 2)));
+      canvas.width = g.w * pixels;
+      canvas.height = g.h * pixels;
+      header.style.width = footer.style.width = canvas.style.width = g.w * size + 'px';
+      canvas.style.height = g.h * size + 'px';
+    }
   }
   addEventListener('resize', resize);
   function show(name, heading, html) {
@@ -124,6 +155,7 @@
     else dismiss();
   }
   function home() {
+    view?.detach();
     g = null;
     endAt = 0;
     dismiss();
@@ -245,6 +277,10 @@
   function preview(t) {
     const c = $('preview').getContext('2d');
     c.clearRect(0, 0, 900, 350);
+    if (renderer()) {
+      view.preview(c, t, data);
+      return;
+    }
     const points = Array.from({ length: 12 }, (_, i) => ({
       x: 752 - i * 56,
       y: 185 + 55 * Math.sin(i * 0.65 + t * 2 - 1.25),
@@ -252,7 +288,13 @@
     GardenWorm.draw(c, points, 104, t, { skin: data.skin, dir: 1, reduced: data.reduced });
   }
   function settings() {
-    const list = { sound: 'Sound', music: 'Music', grid: 'Show grid', reduced: 'Reduce motion' };
+    const list = {
+      sound: 'Sound',
+      music: 'Music',
+      depth: '3D graphics',
+      grid: 'Show grid',
+      reduced: 'Reduce motion',
+    };
     show(
       'settings',
       'Settings',
@@ -268,6 +310,7 @@
             '</span><b></b></button>',
         )
         .join('') +
+        (data.depth && !renderer() ? '<p>WebGL is unavailable. Playing in 2D.</p>' : '') +
         mini('help', 'How to play', 'help') +
         '<a class="center muted" href="https://github.com/n30nex/wormy" rel="noopener" target="_blank">Wormy on GitHub · Based on Robert Flack’s Wormy</a>',
     );
@@ -277,6 +320,7 @@
       'help',
       'How to play',
       '<p><strong>Swipe or use the arrows or WASD.</strong> Hold Boost or Space to sprint. Pause with Esc. Avoid rocks, edges, rivals and your own tail.</p>' +
+        '<p>Tap the camera or press C to switch between following your worm and seeing the whole board. Reduce motion locks the camera to the board.</p>' +
         '<p>Meet the goal at the top of the board. Eat again within four seconds to multiply points up to 5×. Purple portals carry you across the map.</p>' +
         [
           ['gold', 'Gold fruit gives 100 points and three extra segments.'],
@@ -442,6 +486,12 @@
   }
 
   const actions = {
+    camera: () => {
+      if (!g || !renderer() || data.reduced) return;
+      data.camera = following() ? 'board' : 'follow';
+      save();
+      resize();
+    },
     play: () => start(),
     worlds: () => worlds(),
     worms: chooseSkin,
@@ -503,6 +553,11 @@
     if (toggle) {
       data[toggle] = !data[toggle];
       el.setAttribute('aria-pressed', data[toggle]);
+      if (['depth', 'grid', 'reduced'].includes(toggle)) {
+        resize();
+        if (g) paint(performance.now() / 1000, 0);
+        if (toggle === 'depth' && !view) settings();
+      }
       updateOptions();
       save();
     }
@@ -531,6 +586,7 @@
       return;
     }
     if (e.code in keys) steer(keys[e.code]);
+    else if (e.code === 'KeyC') actions.camera();
     else if (e.code === 'Escape' || e.code === 'KeyP') pause();
     else if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
       g.start();
@@ -588,6 +644,10 @@
   });
   addEventListener('blur', suspend);
 
+  function paint(t, dt) {
+    if (renderer()) view.play(scene, g, world, data, following(), t, dt);
+    else scene.paint(g, world, data, t, dt);
+  }
   function frame(now) {
     const t = now / 1000,
       dt = Math.min(0.15, (now - last) / 1000);
@@ -609,7 +669,7 @@
           }
         }
       }
-      scene.paint(g, world, data, t, dt);
+      paint(t, dt);
       hud();
       if (endAt && now >= endAt) finish();
     }

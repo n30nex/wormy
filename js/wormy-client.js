@@ -3068,9 +3068,24 @@ wormy.Client = function() {
       var dy = Math.floor((h - blockSize*(y2 - y1)) / 2);
       var ctx = this.canvas.getContext("2d");
 
-      this.draw(ctx, this.state_,
-                this.flags.retro ? null : this.spriteSheet,
-                x1, y1, x2, y2, dx, dy, blockSize);
+      if (this.view3d_ === undefined) {
+        var depth = true;
+        try {
+          depth = JSON.parse(localStorage.getItem('wormy:garden:1') || '{}').depth !== false;
+        } catch (e) {
+          // A blocked storage area should not prevent playing the arena.
+        }
+        this.view3d_ = depth && window.Garden3D
+            ? window.Garden3D.create(bind(this, this.requestDraw)) : null;
+      }
+      if (this.view3d_ && this.view3d_.available && !this.flags.retro) {
+        this.view3d_.arena(ctx, this, drawStyle);
+      } else {
+        if (this.view3d_) this.view3d_.detach();
+        this.draw(ctx, this.state_,
+                  this.flags.retro ? null : this.spriteSheet,
+                  x1, y1, x2, y2, dx, dy, blockSize);
+      }
       // Minimap eventually?
       // this.draw(this.baseGameState_, 0, 0, 80, 50, 80, 50);
       if (skipScores !== true) {

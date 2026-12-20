@@ -734,6 +734,49 @@ header small {
   display: block;
   border-radius: inherit;
 }
+#field.play3d {
+  box-shadow: none;
+}
+#field.play3d #arena {
+  position: relative;
+}
+#field .stage3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#field.play3d.follow {
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #caffcd66, 0 9px 28px #001626aa;
+}
+#field.play3d.follow:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 8vmin #00162465;
+}
+#camera {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.42em 0.82em;
+  background: #08373deb;
+  border: 1px solid #83ccbb;
+  border-radius: 30px;
+  min-height: 40px;
+}
+#camera i {
+  color: #b6ff82;
+}
+#bonus {
+  flex: 1;
+  justify-content: center;
+}
 #ready {
   position: absolute;
   left: 50%;
@@ -806,6 +849,15 @@ kbd {
   display: none;
 }
 @media (max-width: 680px), (pointer: coarse) {
+  #camera {
+    padding: 0.45em;
+    justify-content: center;
+    min-width: 40px;
+  }
+  #camera kbd,
+  #camera span {
+    display: none;
+  }
   #tips,
   #boost kbd {
     display: none;
@@ -856,7 +908,21 @@ kbd {
     height: 0.9em;
   }
 }
+@media (max-width: 365px) {
+  #dpad button {
+    --round: 10.4vw;
+  }
+  #boost {
+    padding-inline: 0.6em;
+  }
+  #boost i {
+    display: none;
+  }
+}
 @media (max-height: 530px) and (orientation: landscape) {
+  #camera {
+    min-height: 32px;
+  }
   #run {
     gap: 8px;
     padding: 4px 12px;
